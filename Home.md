@@ -25,6 +25,7 @@ Production-grade WordPress plugin for operational monitoring: automated health c
 - [Testing and Quality](Testing-and-Quality)
 - [CI/CD and Release](CI-CD-and-Release)
 - [Development Workflow](Development-Workflow)
+- [Roadmap](Roadmap)
 
 ## Repository
 
@@ -34,7 +35,7 @@ Production-grade WordPress plugin for operational monitoring: automated health c
 
 ## Current Status
 
-Milestones `M0-M6` completed.
+Milestones `M0-M6` completed. See [Roadmap](Roadmap) for planned M7-M9.
 
 Distinctive baseline elements:
 - Custom DI container (`bind`, `share`, `instance`, `make`) with circular dependency detection
