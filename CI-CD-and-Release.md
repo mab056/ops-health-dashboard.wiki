@@ -61,14 +61,14 @@ Behavior:
 Configuration file:
 - `codecov.yml`
 
-`composer test:coverage` esegue **3 suite** con clover XML separati:
+`composer test:coverage` runs **3 suites** with separate clover XML:
 - `coverage/clover-unit.xml` (unit tests)
 - `coverage/clover-integration.xml` (integration single-site)
 - `coverage/clover-multisite.xml` (integration multisite)
 
 Codecov flags:
 - `unit` — unit test coverage
-- `integration` — single-site e multisite combinati da Codecov
+- `integration` — single-site and multisite combined by Codecov
 
 Policy highlights:
 - Require CI to pass
@@ -86,12 +86,12 @@ What it does:
 - Creates `dist/ops-health-dashboard-<version>.zip`
 - Copies production files only
 - Installs production dependencies (`composer install --no-dev`)
-- Exit 1 esplicito se `composer install --no-dev` fallisce (nessun `|| true`)
+- Explicit exit 1 if `composer install --no-dev` fails (no `|| true`)
 - Prunes vendor test/dev metadata
 - Uses `zip` CLI or PHP `ZipArchive` fallback
 
-Flag opzionali:
-- `--output /path/to/output.zip` — percorso output personalizzato
+Optional flags:
+- `--output /path/to/output.zip` — custom output path
 
 Includes in release bundle:
 - Main plugin file
@@ -102,8 +102,8 @@ Includes in release bundle:
 ## Release Checklist
 
 1. Run local matrix (`composer test:matrix`)
-2. Verificare test multisite passano (`composer test:integration:multisite`)
-3. Version bump in **3 file**: `ops-health-dashboard.php`, `composer.json`, `readme.txt`
+2. Verify multisite tests pass (`composer test:integration:multisite`)
+3. Version bump in **3 files**: `ops-health-dashboard.php`, `composer.json`, `readme.txt`
 4. Verify `CHANGELOG.md` and plugin version are aligned
 5. Build ZIP with `bin/build-zip.sh`
 6. Smoke-test ZIP install on clean WordPress

@@ -1,8 +1,8 @@
 # Health Checks
 
-I check sono registrati in `config/bootstrap.php` e orchestrati da `CheckRunner`.
+Checks are registered in `config/bootstrap.php` and orchestrated by `CheckRunner`.
 
-## Contratto Comune
+## Common Contract
 
 `src/Interfaces/CheckInterface.php`
 - `run(): array`
@@ -10,53 +10,53 @@ I check sono registrati in `config/bootstrap.php` e orchestrati da `CheckRunner`
 - `get_name(): string`
 - `is_enabled(): bool`
 
-Output standard (per check):
+Standard output (per check):
 - `status` (`ok|warning|critical`)
 - `message`
 - `details` (array)
-- `duration` (secondi)
+- `duration` (seconds)
 
 ## Database Check (`database`)
 
 File: `src/Checks/DatabaseCheck.php`
 - query `SELECT 1`
-- soglia slow query: `0.5s`
-- `critical` su errori connessione/query
-- redazione errori `$wpdb->last_error` via `RedactionInterface`
+- slow query threshold: `0.5s`
+- `critical` on connection/query errors
+- DB error redaction `$wpdb->last_error` via `RedactionInterface`
 
 ## Error Log Check (`error_log`)
 
 File: `src/Checks/ErrorLogCheck.php`
-- risolve path da `WP_DEBUG_LOG` o `ini_get('error_log')`
-- rifiuta symlink (hardening)
-- tail efficiente (max bytes/righe)
-- lock condiviso `flock(LOCK_SH)`
-- classifica severità (`fatal`, `parse`, `warning`, `notice`, `deprecated`, `strict`, `other`)
-- campioni recenti redatti
+- resolves path from `WP_DEBUG_LOG` or `ini_get('error_log')`
+- rejects symlinks (hardening)
+- efficient tail (max bytes/lines)
+- shared lock `flock(LOCK_SH)`
+- severity classification (`fatal`, `parse`, `warning`, `notice`, `deprecated`, `strict`, `other`)
+- recent samples redacted
 
 ## Redis Check (`redis`)
 
 File: `src/Checks/RedisCheck.php`
-- verifica estensione Redis
+- verifies Redis extension
 - connect/auth/select DB
 - smoke test `SET/GET/DEL`
-- chiave smoke test univoca per run (`ops_health_smoke_test_<uniqid>`)
-- soglia lentezza: `100ms`
-- graceful degradation: fallimenti -> `warning` (Redis opzionale)
+- unique smoke test key per run (`ops_health_smoke_test_<uniqid>`)
+- slowness threshold: `100ms`
+- graceful degradation: failures -> `warning` (Redis is optional)
 
 ## Disk Check (`disk`)
 
 File: `src/Checks/DiskCheck.php`
-- percentuale spazio libero
+- free space percentage
 - `WARNING_THRESHOLD = 20`
 - `CRITICAL_THRESHOLD = 10`
-- dettagli bytes free/total + percent
+- details include bytes free/total + percent
 
 ## Versions Check (`versions`)
 
 File: `src/Checks/VersionsCheck.php`
-- include stato aggiornamenti WordPress core/plugin/theme
+- includes WordPress core/plugin/theme update status
 - `core update` -> `critical`
 - `plugin/theme update` -> `warning`
-- PHP raccomandato: `8.3`
-- fallback resiliente se funzioni update non disponibili
+- recommended PHP: `8.3`
+- resilient fallback if update functions are unavailable

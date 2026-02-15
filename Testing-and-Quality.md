@@ -20,7 +20,7 @@ Source files:
 Current test counts:
 - Unit tests: `574` (1336 assertions)
 - Integration tests: `322` (655 single-site / 684 multisite assertions)
-- E2E scenarios: `46` (138 run locali su 3 viewport; desktop-only in CI)
+- E2E scenarios: `46` (138 local runs across 3 viewports; desktop-only in CI)
 
 ## PHPUnit Layout
 
@@ -63,7 +63,7 @@ Command:
 
 ## Multisite Testing
 
-Il bootstrap supporta la variabile d'ambiente `WP_TESTS_MULTISITE`:
+The bootstrap supports the `WP_TESTS_MULTISITE` environment variable:
 
 ```php
 // tests/bootstrap.php
@@ -72,17 +72,17 @@ if ( getenv( 'WP_TESTS_MULTISITE' ) ) {
 }
 ```
 
-Quando attiva, la WordPress Test Suite carica WordPress come rete multisite.
+When active, the WordPress Test Suite loads WordPress as a multisite network.
 
-Comandi:
+Commands:
 
-| Comando | Descrizione |
+| Command | Description |
 |---------|-------------|
-| `composer test:integration:multisite` | Integration tests in modalità multisite |
-| `composer test:coverage:multisite` | Coverage integration multisite (clover XML) |
-| `composer test:coverage` | **3 suite**: unit + integration + multisite |
+| `composer test:integration:multisite` | Integration tests in multisite mode |
+| `composer test:coverage:multisite` | Multisite integration coverage (clover XML) |
+| `composer test:coverage` | **3 suites**: unit + integration + multisite |
 
-Test dedicati in `tests/Integration/Core/UninstallerTest.php` (3 test multisite):
+Dedicated tests in `tests/Integration/Core/UninstallerTest.php` (3 multisite tests):
 
 ```php
 if ( ! is_multisite() ) {
@@ -90,9 +90,9 @@ if ( ! is_multisite() ) {
 }
 ```
 
-Coverage: il branch `is_multisite()` in `Uninstaller::uninstall()` è coperto al 100% solo combinando single-site (ramo `else`) + multisite (ramo `if`). I report clover XML separati (`clover-integration.xml` + `clover-multisite.xml`) vengono mergiati automaticamente da Codecov.
+Coverage: the `is_multisite()` branch in `Uninstaller::uninstall()` is 100% covered only by combining single-site (the `else` branch) + multisite (the `if` branch). The separate clover XML reports (`clover-integration.xml` + `clover-multisite.xml`) are automatically merged by Codecov.
 
-Per approfondimenti vedi [Multisite Support](Multisite-Support).
+For more details see [Multisite Support](Multisite-Support).
 
 ## E2E Testing (Playwright)
 
@@ -117,11 +117,11 @@ Commands:
 
 ## Pattern Enforcement Tests
 
-Ogni test class DEVE includere due test di pattern enforcement:
+Every test class MUST include two pattern enforcement tests:
 
 ```php
 /**
- * Verifica che la classe NON è final
+ * Verifies that the class is NOT final
  */
 public function test_class_is_not_final() {
     $reflection = new \ReflectionClass( MyClass::class );
@@ -129,7 +129,7 @@ public function test_class_is_not_final() {
 }
 
 /**
- * Verifica che NON esistono metodi static (esclusi magic methods)
+ * Verifies that NO static methods exist (excluding magic methods)
  */
 public function test_no_static_methods() {
     $reflection = new \ReflectionClass( MyClass::class );
@@ -143,10 +143,10 @@ public function test_no_static_methods() {
 }
 ```
 
-Note:
-- Il filtro `strpos($name, '__') !== 0` esclude i magic methods (`__callStatic`, ecc.) dal check
-- Questo requisito è **non negoziabile** e verificato in code review
-- I test di pattern enforcement sono presenti in tutte le 55 classi di test PHP
+Notes:
+- The `strpos($name, '__') !== 0` filter excludes magic methods (`__callStatic`, etc.) from the check
+- This requirement is **non-negotiable** and verified in code review
+- Pattern enforcement tests are present in all 55 PHP test classes
 
 ## Static Analysis and Coding Standards
 
@@ -164,7 +164,7 @@ PHPStan:
 ## Coverage and Quality Gates
 
 Coverage commands:
-- `composer test:coverage` — esegue **3 suite**: unit + integration + multisite
+- `composer test:coverage` — runs **3 suites**: unit + integration + multisite
 - `composer test:coverage:unit`
 - `composer test:coverage:integration`
 - `composer test:coverage:multisite`
@@ -177,7 +177,7 @@ Clover XML output:
 Codecov configuration:
 - `codecov.yml`
 - Separate flags: `unit`, `integration`
-- Single-site e multisite combinati da Codecov con `carryforward: true`
+- Single-site and multisite combined by Codecov with `carryforward: true`
 - Project target: 95%
 
 ## Local Matrix Script

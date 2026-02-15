@@ -1,18 +1,18 @@
 # Ops Health Dashboard Wiki
 
-Plugin WordPress production-grade per monitoraggio operativo: health checks automatici, dashboard admin, scheduling WP-Cron e alerting multi-canale.
+Production-grade WordPress plugin for operational monitoring: automated health checks, admin dashboard, WP-Cron scheduling, and multi-channel alerting.
 
-## Panoramica Rapida
+## Quick Overview
 
-- Versione plugin: `0.6.1`
-- Requisiti minimi: WordPress `5.8+`, PHP `7.4+`
-- Check implementati: Database, Error Log, Redis, Disk, Versions
+- Plugin version: `0.6.1`
+- Minimum requirements: WordPress `5.8+`, PHP `7.4+`
+- Implemented checks: Database, Error Log, Redis, Disk, Versions
 - Alerting: Email, Webhook, Slack, Telegram, WhatsApp
-- Test: 574 unit (1336 assertions) + 322 integration (655 single-site / 684 multisite) + 46 E2E scenari (138 run locali su 3 viewport)
-- Coverage: 100% classi, metodi, linee (unit + integration single-site + multisite combinati)
-- Multisite: supporto completo uninstall e test
+- Tests: 574 unit (1336 assertions) + 322 integration (655 single-site / 684 multisite) + 46 E2E scenarios (138 local runs across 3 viewports)
+- Coverage: 100% classes, methods, lines (unit + integration single-site + multisite combined)
+- Multisite: full uninstall and testing support
 
-## Navigazione Wiki
+## Wiki Navigation
 
 - [Architecture](Architecture)
 - [Core Lifecycle](Core-Lifecycle)
@@ -28,18 +28,18 @@ Plugin WordPress production-grade per monitoraggio operativo: health checks auto
 
 ## Repository
 
-- Codebase plugin: `/var/www/html/wp-content/plugins/ops-health-dashboard`
+- Plugin codebase: `/var/www/html/wp-content/plugins/ops-health-dashboard`
 - Main plugin file: `ops-health-dashboard.php`
-- Bootstrap DI: `config/bootstrap.php`
+- DI bootstrap: `config/bootstrap.php`
 
-## Stato Attuale
+## Current Status
 
-Milestone `M0-M6` completate.
+Milestones `M0-M6` completed.
 
-Elementi distintivi della baseline:
-- DI container custom (`bind`, `share`, `instance`, `make`) con rilevazione dipendenze circolari
-- Orchestrazione plugin idempotente
-- Anti-SSRF hardening su tutte le richieste outbound
-- AlertManager con cooldown per-check e isolamento errori per canale
-- UI admin con CSS dedicato per HealthScreen e DashboardWidget
-- Multisite: uninstall network con iterazione blog + fallback inline
+Distinctive baseline elements:
+- Custom DI container (`bind`, `share`, `instance`, `make`) with circular dependency detection
+- Idempotent plugin orchestration
+- Anti-SSRF hardening on all outbound requests
+- AlertManager with per-check cooldown and per-channel error isolation
+- Admin UI with dedicated CSS for HealthScreen and DashboardWidget
+- Multisite: network uninstall with blog iteration + inline fallback

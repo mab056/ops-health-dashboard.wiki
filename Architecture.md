@@ -1,39 +1,39 @@
 # Architecture
 
-## Principi Architetturali
+## Architectural Principles
 
-Il progetto applica regole rigide:
+The project enforces strict rules:
 - No singleton
-- No metodi/proprietà statiche
-- No classi/metodi final
-- Dependency Injection via costruttore
-- Design interface-first
+- No static methods/properties
+- No final classes/methods
+- Dependency Injection via constructor
+- Interface-first design
 
-## Entry Point e Bootstrap
+## Entry Point and Bootstrap
 
 1. `ops-health-dashboard.php`
-- definisce costanti plugin
-- verifica autoloader Composer
-- registra hook activation/deactivation
-- su `plugins_loaded` chiama `OpsHealthDashboard\\bootstrap()`
+- defines plugin constants
+- verifies Composer autoloader
+- registers activation/deactivation hooks
+- on `plugins_loaded` calls `OpsHealthDashboard\\bootstrap()`
 
 2. `config/bootstrap.php`
-- crea `Container`
-- registra `$wpdb` tramite `instance('wpdb', $wpdb)`
-- registra binding condivisi (`share`) per servizi, checks, admin
-- restituisce `new Plugin($container)`
+- creates `Container`
+- registers `$wpdb` via `instance('wpdb', $wpdb)`
+- registers shared bindings (`share`) for services, checks, admin
+- returns `new Plugin($container)`
 
-## Container DI
+## DI Container
 
 `src/Core/Container.php`
-- `bind(abstract, closure)` per istanze non condivise
-- `share(abstract, closure)` per istanze condivise container-managed
-- `instance(abstract, instance)` per oggetti già istanziati
-- `make(abstract)` con rilevazione dipendenze circolari
+- `bind(abstract, closure)` for non-shared instances
+- `share(abstract, closure)` for container-managed shared instances
+- `instance(abstract, instance)` for already-instantiated objects
+- `make(abstract)` with circular dependency detection
 
-### Rilevazione Dipendenze Circolari
+### Circular Dependency Detection
 
-Il container usa un array `$resolving` per tracciare gli abstract in fase di risoluzione. Se `make()` viene invocato per un abstract già presente in `$resolving`, viene lanciata un'eccezione:
+The container uses a `$resolving` array to track abstracts being resolved. If `make()` is called for an abstract already present in `$resolving`, an exception is thrown:
 
 ```php
 if ( isset( $this->resolving[ $abstract ] ) ) {
@@ -49,13 +49,13 @@ try {
 }
 ```
 
-Il blocco `finally` garantisce che l'array venga ripulito anche in caso di eccezione, permettendo al container di continuare a funzionare dopo un errore.
+The `finally` block ensures the array is cleaned up even if an exception occurs, allowing the container to continue functioning after an error.
 
 ## Storage: Sentinel Object Pattern
 
 `src/Services/Storage.php`
 
-Il metodo `has()` usa un sentinel object per distinguere tra "la chiave esiste con valore `false`" e "la chiave non esiste":
+The `has()` method uses a sentinel object to distinguish between "the key exists with value `false`" and "the key does not exist":
 
 ```php
 public function has( string $key ): bool {
@@ -65,38 +65,38 @@ public function has( string $key ): bool {
 }
 ```
 
-`get_option()` restituisce il default quando la chiave è assente. Usando un `stdClass` come default, la comparazione con `!==` è sicura perché ogni `new stdClass()` è un oggetto unico.
+`get_option()` returns the default when the key is missing. Using a `stdClass` as the default, the `!==` comparison is safe because each `new stdClass()` is a unique object.
 
-Nota: `update_option()` è invocato con `autoload=false` per evitare che dati grandi (come i risultati dei check) vengano caricati in memoria ad ogni richiesta WordPress.
+Note: `update_option()` is called with `autoload=false` to prevent large data (such as check results) from being loaded into memory on every WordPress request.
 
-## Orchestrazione Plugin
+## Plugin Orchestration
 
 `src/Core/Plugin.php`
-- `init()` idempotente con flag interno
-- registra hook per:
-  - Menu admin
+- `init()` is idempotent with an internal flag
+- registers hooks for:
+  - Admin menu
   - Dashboard widget
   - HealthScreen styles enqueue
   - Scheduler cron
 
-## Moduli Principali
+## Main Modules
 
-- `Core`: lifecycle, container, orchestrazione
-- `Interfaces`: contratti (`CheckInterface`, `StorageInterface`, `HttpClientInterface`, ecc.)
-- `Services`: logica applicativa (scheduler, runner, storage, redaction, http client, alert manager)
-- `Checks`: health checks concreti
-- `Channels`: canali alert concreti
-- `Admin`: menu e pagine wp-admin
+- `Core`: lifecycle, container, orchestration
+- `Interfaces`: contracts (`CheckInterface`, `StorageInterface`, `HttpClientInterface`, etc.)
+- `Services`: application logic (scheduler, runner, storage, redaction, http client, alert manager)
+- `Checks`: concrete health checks
+- `Channels`: concrete alert channels
+- `Admin`: menu and wp-admin pages
 
-## Dependency Graph (alto livello)
+## Dependency Graph (high level)
 
 ```
 Tier 0 (foundation):
   StorageInterface, RedactionInterface
 
 Tier 1 (infrastructure):
-  HttpClientInterface  ← usato da tutti i canali outbound
-  CheckInterface[]     ← 5 check concreti
+  HttpClientInterface  ← used by all outbound channels
+  CheckInterface[]     ← 5 concrete checks
 
 Tier 2 (orchestration):
   CheckRunnerInterface ← StorageInterface, RedactionInterface, CheckInterface[]
@@ -108,10 +108,10 @@ Tier 3 (application):
   Plugin     ← Menu, DashboardWidget, HealthScreen, Scheduler
 ```
 
-Dipendenze dirette:
+Direct dependencies:
 - `Plugin` → `Menu`, `DashboardWidget`, `HealthScreen`, `Scheduler`
 - `Scheduler` → `CheckRunnerInterface`, `AlertManagerInterface`
 - `CheckRunner` → `StorageInterface`, `RedactionInterface`, `CheckInterface[]`
 - `AlertManager` → `StorageInterface`, `RedactionInterface`, `AlertChannelInterface[]`
 - `Webhook/Slack/Telegram/WhatsApp` → `StorageInterface`, `HttpClientInterface`
-- `Email` → `StorageInterface` (usa `wp_mail()`, non serve `HttpClientInterface`)
+- `Email` → `StorageInterface` (uses `wp_mail()`, does not need `HttpClientInterface`)

@@ -1,24 +1,24 @@
 # Multisite Support
 
-## Panoramica
+## Overview
 
-Il plugin supporta sia installazioni **single-site** che **multisite** WordPress. La differenza principale riguarda la fase di uninstall: su una rete multisite, la pulizia dei dati viene eseguita per ogni blog della rete.
+The plugin supports both **single-site** and **multisite** WordPress installations. The main difference is in the uninstall phase: on a multisite network, data cleanup is performed for every blog in the network.
 
-Cron, opzioni e transient sono per-blog nella architettura WordPress, quindi activation e deactivation non richiedono logica multisite specifica.
+Cron, options, and transients are per-blog in WordPress architecture, so activation and deactivation do not require multisite-specific logic.
 
-## Cosa Cambia in Multisite
+## What Changes in Multisite
 
-| Fase | Single-site | Multisite |
+| Phase | Single-site | Multisite |
 |------|------------|-----------|
-| Activation | `Activator::activate()` | Identico (cron e opzioni sono per-blog) |
-| Deactivation | `Activator::deactivate()` | Identico |
-| **Uninstall** | `Uninstaller::uninstall_single()` | `Uninstaller::uninstall_network()` → itera tutti i blog |
+| Activation | `Activator::activate()` | Identical (cron and options are per-blog) |
+| Deactivation | `Activator::deactivate()` | Identical |
+| **Uninstall** | `Uninstaller::uninstall_single()` | `Uninstaller::uninstall_network()` → iterates all blogs |
 
-## Uninstall Network
+## Network Uninstall
 
 `src/Core/Uninstaller.php`
 
-Il metodo `uninstall()` rileva automaticamente il tipo di installazione:
+The `uninstall()` method automatically detects the installation type:
 
 ```php
 public function uninstall(): void {
@@ -30,7 +30,7 @@ public function uninstall(): void {
 }
 ```
 
-`uninstall_network()` itera su tutti i blog della rete:
+`uninstall_network()` iterates over all blogs in the network:
 
 ```php
 private function uninstall_network(): void {
@@ -44,25 +44,25 @@ private function uninstall_network(): void {
 }
 ```
 
-Per ogni blog viene eseguita la stessa pulizia di un single-site:
-- Cancellazione opzioni plugin (`ops_health_activated_at`, `ops_health_version`, `ops_health_latest_results`, `ops_health_alert_settings`, `ops_health_alert_log`)
-- Rimozione cron hook (`ops_health_run_checks`)
-- Cancellazione transient fissi (`ops_health_cron_check`, `ops_health_admin_notice`, `ops_health_alert_notice`)
-- Cancellazione transient di cooldown dinamici via query `$wpdb` LIKE (`_transient_ops_health_alert_cooldown_%`)
+For each blog, the same cleanup as single-site is performed:
+- Delete plugin options (`ops_health_activated_at`, `ops_health_version`, `ops_health_latest_results`, `ops_health_alert_settings`, `ops_health_alert_log`)
+- Remove cron hook (`ops_health_run_checks`)
+- Delete fixed transients (`ops_health_cron_check`, `ops_health_admin_notice`, `ops_health_alert_notice`)
+- Delete dynamic cooldown transients via `$wpdb` LIKE query (`_transient_ops_health_alert_cooldown_%`)
 
 ## uninstall.php Fallback
 
 `uninstall.php`
 
-Quando l'autoloader Composer non è disponibile (ad esempio dopo un aggiornamento corrotto), `uninstall.php` ha un fallback inline con tre rami:
+When the Composer autoloader is unavailable (e.g., after a corrupted update), `uninstall.php` has an inline fallback with three branches:
 
 ```
-1. vendor/autoload.php esiste → usa classe Uninstaller (gestisce multisite internamente)
-2. elseif is_multisite()     → fallback inline con iterazione blog
-3. else                       → fallback inline single-site
+1. vendor/autoload.php exists → uses Uninstaller class (handles multisite internally)
+2. elseif is_multisite()     → inline fallback with blog iteration
+3. else                       → inline single-site fallback
 ```
 
-Il fallback multisite replica lo stesso pattern di `Uninstaller::uninstall_network()`:
+The multisite fallback replicates the same pattern as `Uninstaller::uninstall_network()`:
 
 ```php
 $ops_health_blog_ids = get_sites( [ 'fields' => 'ids' ] );
@@ -73,13 +73,13 @@ foreach ( $ops_health_blog_ids as $ops_health_blog_id ) {
 }
 ```
 
-Nota: le variabili nel fallback usano il prefisso `$ops_health_` per rispettare la regola WPCS `PrefixAllGlobals`.
+Note: variables in the fallback use the `$ops_health_` prefix to comply with the WPCS `PrefixAllGlobals` rule.
 
-## Testing Multisite
+## Multisite Testing
 
-### Infrastruttura
+### Infrastructure
 
-`tests/bootstrap.php` supporta la variabile d'ambiente `WP_TESTS_MULTISITE`:
+`tests/bootstrap.php` supports the `WP_TESTS_MULTISITE` environment variable:
 
 ```php
 if ( getenv( 'WP_TESTS_MULTISITE' ) ) {
@@ -87,19 +87,19 @@ if ( getenv( 'WP_TESTS_MULTISITE' ) ) {
 }
 ```
 
-Quando attiva, la WordPress Test Suite carica l'ambiente come una rete multisite.
+When active, the WordPress Test Suite loads the environment as a multisite network.
 
-### Comandi
+### Commands
 
-| Comando | Descrizione |
+| Command | Description |
 |---------|-------------|
-| `composer test:integration:multisite` | Integration tests in modalità multisite |
-| `composer test:coverage:multisite` | Coverage integration multisite (clover XML) |
-| `composer test:coverage` | **3 suite**: unit + integration + multisite |
+| `composer test:integration:multisite` | Integration tests in multisite mode |
+| `composer test:coverage:multisite` | Multisite integration coverage (clover XML) |
+| `composer test:coverage` | **3 suites**: unit + integration + multisite |
 
-### Test Dedicati
+### Dedicated Tests
 
-`tests/Integration/Core/UninstallerTest.php` contiene 3 test multisite con guard:
+`tests/Integration/Core/UninstallerTest.php` contains 3 multisite tests with guard:
 
 ```php
 if ( ! is_multisite() ) {
@@ -107,19 +107,19 @@ if ( ! is_multisite() ) {
 }
 ```
 
-I test multisite verificano:
-- `uninstall_network()` itera su tutti i blog
-- Le opzioni e i transient vengono rimossi per ogni blog
-- `restore_current_blog()` ripristina il contesto originale
+The multisite tests verify:
+- `uninstall_network()` iterates over all blogs
+- Options and transients are removed for each blog
+- `restore_current_blog()` restores the original context
 
-### Coverage Combinata
+### Combined Coverage
 
-Il branch `is_multisite()` in `uninstall()` crea una condizione che può essere coperta al 100% solo combinando:
-- **Integration single-site**: copre il ramo `else` (non multisite)
-- **Integration multisite**: copre il ramo `if` (multisite)
+The `is_multisite()` branch in `uninstall()` creates a condition that can only be 100% covered by combining:
+- **Integration single-site**: covers the `else` branch (non-multisite)
+- **Integration multisite**: covers the `if` branch (multisite)
 
-I report clover XML sono separati:
+The clover XML reports are separate:
 - `coverage/clover-integration.xml` (single-site)
 - `coverage/clover-multisite.xml` (multisite)
 
-Codecov merge automaticamente i report grazie alla configurazione `carryforward: true`.
+Codecov automatically merges the reports thanks to the `carryforward: true` configuration.

@@ -3,69 +3,69 @@
 ## Activation
 
 `src/Core/Activator.php` (`activate()`):
-- set opzione `ops_health_activated_at` (solo prima attivazione)
-- set opzione `ops_health_version`
-- registra intervallo cron custom `every_15_minutes`
-- schedula hook usando costante `Scheduler::HOOK_NAME` (`ops_health_run_checks`) se assente
-- intervallo preso da costante `Scheduler::INTERVAL` (`every_15_minutes`)
+- sets option `ops_health_activated_at` (first activation only)
+- sets option `ops_health_version`
+- registers custom cron interval `every_15_minutes`
+- schedules hook using constant `Scheduler::HOOK_NAME` (`ops_health_run_checks`) if not already scheduled
+- interval taken from constant `Scheduler::INTERVAL` (`every_15_minutes`)
 
 ## Runtime Init
 
 `src/Core/Plugin.php` (`init()`):
-- registra menu admin
-- registra dashboard widget
-- registra enqueue styles per HealthScreen
-- registra scheduler hooks
+- registers admin menu
+- registers dashboard widget
+- registers HealthScreen styles enqueue
+- registers scheduler hooks
 
 ## Scheduler Runtime
 
 `src/Services/Scheduler.php`:
-- hook cron: `ops_health_run_checks` (costante `HOOK_NAME`)
-- intervallo: `every_15_minutes` (costante `INTERVAL`)
-- self-healing throttled via transient `ops_health_cron_check` (1h)
+- cron hook: `ops_health_run_checks` (constant `HOOK_NAME`)
+- interval: `every_15_minutes` (constant `INTERVAL`)
+- throttled self-healing via transient `ops_health_cron_check` (1h)
 - `run_checks()`:
-  - legge risultati precedenti (se AlertManager presente)
-  - esegue `run_all()`
-  - passa `(current, previous)` ad AlertManager
-  - protegge cron con `catch (\Throwable)`
+  - reads previous results (if AlertManager is present)
+  - executes `run_all()`
+  - passes `(current, previous)` to AlertManager
+  - protects cron with `catch (\Throwable)`
 
 ## Deactivation
 
 `src/Core/Activator.php` (`deactivate()`):
-- rimuove cron hook `ops_health_run_checks`
-- preserva i dati plugin
+- removes cron hook `ops_health_run_checks`
+- preserves plugin data
 
 ## Uninstall
 
-### Classe Uninstaller
+### Uninstaller Class
 
 `src/Core/Uninstaller.php`
 
-Il metodo `uninstall()` rileva il tipo di installazione e dispatcha:
+The `uninstall()` method detects the installation type and dispatches:
 
 ```
 uninstall()
 ├── is_multisite() → uninstall_network()
-│   └── per ogni blog: switch_to_blog() → uninstall_single() → restore_current_blog()
+│   └── for each blog: switch_to_blog() → uninstall_single() → restore_current_blog()
 └── else → uninstall_single()
 ```
 
-`uninstall_network()` usa `get_sites( [ 'fields' => 'ids' ] )` per ottenere tutti i blog ID della rete, poi itera con `switch_to_blog()`/`restore_current_blog()` eseguendo `uninstall_single()` per ciascun blog.
+`uninstall_network()` uses `get_sites( [ 'fields' => 'ids' ] )` to get all blog IDs in the network, then iterates with `switch_to_blog()`/`restore_current_blog()` executing `uninstall_single()` for each blog.
 
-Pulizia eseguita da `uninstall_single()`:
-- options plugin (`ops_health_activated_at`, `ops_health_version`, `ops_health_latest_results`, `ops_health_alert_settings`, `ops_health_alert_log`)
+Cleanup performed by `uninstall_single()`:
+- plugin options (`ops_health_activated_at`, `ops_health_version`, `ops_health_latest_results`, `ops_health_alert_settings`, `ops_health_alert_log`)
 - cron hook (`ops_health_run_checks`) via `wp_clear_scheduled_hook()`
-- transient fissi (`ops_health_cron_check`, `ops_health_admin_notice`, `ops_health_alert_notice`)
-- transient dinamici cooldown via query `$wpdb` (`LIKE _transient_ops_health_alert_cooldown_%`)
+- fixed transients (`ops_health_cron_check`, `ops_health_admin_notice`, `ops_health_alert_notice`)
+- dynamic cooldown transients via `$wpdb` query (`LIKE _transient_ops_health_alert_cooldown_%`)
 
-### Wrapper uninstall.php
+### uninstall.php Wrapper
 
-`uninstall.php` ha tre rami:
+`uninstall.php` has three branches:
 
-1. **Autoloader disponibile**: carica `Uninstaller` e delega (gestisce multisite internamente)
-2. **Fallback multisite** (`elseif is_multisite()`): iterazione blog inline con variabili `$ops_health_` prefissate
-3. **Fallback single-site** (`else`): pulizia inline diretta
+1. **Autoloader available**: loads `Uninstaller` and delegates (handles multisite internally)
+2. **Multisite fallback** (`elseif is_multisite()`): inline blog iteration with `$ops_health_` prefixed variables
+3. **Single-site fallback** (`else`): direct inline cleanup
 
-Il guard `WP_UNINSTALL_PLUGIN` garantisce che il file venga eseguito solo durante la disinstallazione WordPress.
+The `WP_UNINSTALL_PLUGIN` guard ensures the file is only executed during WordPress uninstallation.
 
-Per approfondimenti sul supporto multisite, vedi [Multisite Support](Multisite-Support).
+For more details on multisite support, see [Multisite Support](Multisite-Support).

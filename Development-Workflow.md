@@ -30,7 +30,7 @@ Coding standards:
 
 ### Pattern Enforcement Tests
 
-Ogni nuova classe DEVE avere i seguenti test nella corrispondente classe di test:
+Every new class MUST have the following tests in its corresponding test class:
 
 ```php
 public function test_class_is_not_final() {
@@ -50,7 +50,7 @@ public function test_no_static_methods() {
 }
 ```
 
-Questo è un requisito **non negoziabile**, verificato in code review. Vedi [Testing and Quality](Testing-and-Quality) per dettagli.
+This is a **non-negotiable** requirement, verified in code review. See [Testing and Quality](Testing-and-Quality) for details.
 
 ## TDD Cycle
 
@@ -92,7 +92,7 @@ Run quality gate:
 Run matrix (CI-like local):
 - `composer test:matrix`
 
-Run multisite tests (dopo modifiche a Uninstaller o componenti multisite):
+Run multisite tests (after changes to Uninstaller or multisite components):
 - `composer test:integration:multisite`
 
 Run E2E manually:
@@ -107,7 +107,7 @@ Run E2E manually:
 High-level flow:
 1. Create a class in `src/Checks/` implementing `CheckInterface`
 2. Inject dependencies via constructor (no globals in business logic)
-3. Add unit tests and integration tests (inclusi pattern enforcement tests)
+3. Add unit tests and integration tests (including pattern enforcement tests)
 4. Register the check in `config/bootstrap.php` inside `CheckRunner` setup
 5. Verify rendering in HealthScreen and DashboardWidget
 
@@ -127,8 +127,8 @@ Before merge/release, all should pass:
 - `composer phpcs`
 - `composer analyse`
 - Relevant E2E scenarios (if UI flow changed)
-- Pattern enforcement tests presenti per ogni nuova classe
-- `bin/build-zip.sh` genera ZIP valido
+- Pattern enforcement tests present for every new class
+- `bin/build-zip.sh` generates a valid ZIP
 
 And documentation should be updated:
 - `CHANGELOG.md`
