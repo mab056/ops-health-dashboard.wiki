@@ -28,6 +28,30 @@ Coding standards:
 - Tab indentation
 - Allman braces
 
+### Pattern Enforcement Tests
+
+Ogni nuova classe DEVE avere i seguenti test nella corrispondente classe di test:
+
+```php
+public function test_class_is_not_final() {
+    $reflection = new \ReflectionClass( MyClass::class );
+    $this->assertFalse( $reflection->isFinal(), 'Class should NOT be final' );
+}
+
+public function test_no_static_methods() {
+    $reflection = new \ReflectionClass( MyClass::class );
+    $methods    = $reflection->getMethods( \ReflectionMethod::IS_STATIC );
+
+    $static_methods = array_filter( $methods, function( $method ) {
+        return strpos( $method->getName(), '__' ) !== 0;
+    } );
+
+    $this->assertEmpty( $static_methods, 'Class should have NO static methods' );
+}
+```
+
+Questo è un requisito **non negoziabile**, verificato in code review. Vedi [Testing and Quality](Testing-and-Quality) per dettagli.
+
 ## TDD Cycle
 
 Required cycle for any change:
@@ -68,6 +92,9 @@ Run quality gate:
 Run matrix (CI-like local):
 - `composer test:matrix`
 
+Run multisite tests (dopo modifiche a Uninstaller o componenti multisite):
+- `composer test:integration:multisite`
+
 Run E2E manually:
 - `npm ci`
 - `npm run env:start`
@@ -80,7 +107,7 @@ Run E2E manually:
 High-level flow:
 1. Create a class in `src/Checks/` implementing `CheckInterface`
 2. Inject dependencies via constructor (no globals in business logic)
-3. Add unit tests and integration tests
+3. Add unit tests and integration tests (inclusi pattern enforcement tests)
 4. Register the check in `config/bootstrap.php` inside `CheckRunner` setup
 5. Verify rendering in HealthScreen and DashboardWidget
 
@@ -100,6 +127,8 @@ Before merge/release, all should pass:
 - `composer phpcs`
 - `composer analyse`
 - Relevant E2E scenarios (if UI flow changed)
+- Pattern enforcement tests presenti per ogni nuova classe
+- `bin/build-zip.sh` genera ZIP valido
 
 And documentation should be updated:
 - `CHANGELOG.md`

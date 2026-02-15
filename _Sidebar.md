@@ -6,6 +6,7 @@
 - [Admin UI](Admin-UI)
 - [Security](Security)
 - [Data Model (Options, Transients, Cron)](Data-Model-(Options-Transients-Cron))
+- [Multisite Support](Multisite-Support)
 - [Testing and Quality](Testing-and-Quality)
 - [CI/CD and Release](CI-CD-and-Release)
 - [Development Workflow](Development-Workflow)

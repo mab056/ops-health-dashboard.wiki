@@ -47,8 +47,43 @@ Storage key: `ops_health_alert_log`
 - validazione destinatari con `is_email()`
 
 ### Webhook
-- POST JSON
-- firma HMAC opzionale: header `X-OpsHealth-Signature`
+
+POST JSON con firma HMAC opzionale.
+
+**Flusso HMAC:**
+
+1. Il body array viene serializzato a JSON string **una sola volta** con `json_encode()`
+2. La firma HMAC SHA-256 viene calcolata sulla stringa serializzata
+3. La stringa pre-serializzata (non l'array) viene passata a `HttpClient::post()` per evitare una doppia serializzazione che causerebbe discrepanze nella firma
+4. L'header `X-OpsHealth-Signature` contiene il valore `sha256=<hash>`
+
+```php
+// In WebhookChannel::send()
+$raw_body = json_encode( $payload );
+$signature = hash_hmac( 'sha256', $raw_body, $secret );
+$headers['X-OpsHealth-Signature'] = $signature;
+
+// Passa la stringa, non l'array
+$result = $this->http_client->post( $url, $raw_body, $headers );
+```
+
+Nota: `HttpClientInterface::post()` accetta `array|string` come body (documentato in PHPDoc, senza type hint PHP per compatibilità 7.4). Quando riceve un array lo serializza internamente; quando riceve una stringa la invia così com'è.
+
+**Verifica HMAC lato consumer:**
+
+```php
+$raw_body = file_get_contents( 'php://input' );
+$secret   = 'your-webhook-secret';
+$expected = 'sha256=' . hash_hmac( 'sha256', $raw_body, $secret );
+
+if ( ! hash_equals( $expected, $_SERVER['HTTP_X_OPSHEALTH_SIGNATURE'] ) ) {
+    http_response_code( 403 );
+    exit( 'Invalid signature' );
+}
+
+$payload = json_decode( $raw_body, true );
+// ... gestisci l'alert
+```
 
 ### Slack
 - payload Block Kit
