@@ -4,7 +4,7 @@ Production-grade WordPress plugin for operational monitoring: automated health c
 
 ## Quick Overview
 
-- Plugin version: `0.6.1`
+- Plugin version: `0.6.2`
 - Minimum requirements: WordPress `5.8+`, PHP `7.4+`
 - Implemented checks: Database, Error Log, Redis, Disk, Versions
 - Alerting: Email, Webhook, Slack, Telegram, WhatsApp

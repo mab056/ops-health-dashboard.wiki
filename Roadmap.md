@@ -2,7 +2,7 @@
 
 ## Overview
 
-Milestones M0-M6 are complete (v0.6.1). The following milestones extend the plugin with extensibility, a REST API, and WP-CLI support.
+Milestones M0-M6 are complete (v0.6.2). The following milestones extend the plugin with extensibility, a REST API, and WP-CLI support.
 
 Execution order: M7 -> M8 -> M9 (sequential, each builds on the previous).
 
